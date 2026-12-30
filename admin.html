@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC STORE - Administration</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d12;color:white;font-family:Arial,sans-serif}
+header{padding:22px 6%;background:#141720;border-bottom:1px solid #303747}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:#ff3434}
+main{max-width:1100px;margin:35px auto;padding:0 18px}
+.panel,.order{background:#171b25;border:1px solid #303747;border-radius:14px;padding:22px;margin-bottom:20px}
+h1{font-size:27px}
+h2{font-size:19px;color:#ff5555}
+input{display:block;width:100%;padding:14px;margin:14px 0;background:#0b0d12;color:white;border:1px solid #465064;border-radius:8px}
+button{padding:13px 20px;background:#ff3434;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{background:#d92727}
+.muted{color:#aeb5c3;font-size:13px}
+.order{border-left:3px solid #ff3434}
+.order-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #303747}
+.total{font-size:21px;color:#ff5555;font-weight:bold}
+#message{margin-top:15px;color:#ff8888}
+[hidden]{display:none!important}
+@media(max-width:550px){.order-line{font-size:13px;flex-direction:column;gap:3px}}
+/* GESTION DES COMMANDES */
+
+.admin-controls {
+  display:flex;
+  align-items:end;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:20px;
+}
+.admin-controls label {
+  display:grid;
+  gap:8px;
+  color:#ff5555;
+  font-weight:bold;
+  font-size:14px;
+}
+.admin-controls select {
+  min-width:220px;
+  padding:12px;
+  background:#0b0d12;
+  color:white;
+  border:1px solid #465064;
+  border-radius:8px;
+}
+.admin-action {
+  background:#ff3434;
+}
+.admin-delete {
+  margin-top:14px;
+  background:#54232c;
+  border:1px solid #a93c4b;
+}
+.admin-delete:hover {
+  background:#8b2535;
+}
+
+
+/* STOCK PC STORE */
+.stock-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  padding:15px 0;
+  border-bottom:1px solid #303747;
+}
+.stock-name {
+  font-weight:bold;
+  flex:1;
+  min-width:180px;
+}
+.stock-state {
+  color:#9ce7b6;
+  font-size:12px;
+  margin-top:5px;
+}
+.stock-state.low {color:#ffb84d}
+.stock-state.empty {color:#ff5555}
+.stock-edit {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.stock-edit input {
+  width:85px;
+  margin:0;
+}
+.stock-edit button {padding:11px 14px}
+
+
+/* GESTION DU CATALOGUE */
+.product-form {
+  display:grid;
+  gap:9px;
+  margin:20px 0 28px;
+}
+.product-form label {
+  color:#e4e8f0;
+  font-size:14px;
+  font-weight:bold;
+}
+.product-form input:not([type=checkbox]),
+.product-form select,
+.product-form textarea {
+  width:100%;
+  margin:0 0 9px;
+  padding:12px;
+  color:white;
+  background:#0b0d12;
+  border:1px solid #465064;
+  border-radius:8px;
+  font:inherit;
+}
+.product-form textarea {
+  resize:vertical;
+}
+.product-active-label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.product-active-label input {
+  width:auto;
+  margin:0;
+}
+.product-form-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:10px;
+}
+.admin-secondary {
+  background:#303747;
+}
+.product-admin-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  border-bottom:1px solid #303747;
+  padding:14px 0;
+}
+.product-admin-title {
+  flex:1;
+  min-width:190px;
+  font-weight:bold;
+}
+.product-admin-meta {
+  color:#aeb5c3;
+  font-size:12px;
+  margin-top:5px;
+}
+.product-admin-inactive {
+  color:#ff9b9b;
+}
+
+</style>
+</head>
+<body>
+<header><div class="logo">PC <span>STORE</span> | ADMIN</div></header>
+<main>
+<h1>Tableau de bord</h1>
+<p class="muted">Espace privé de gestion des commandes.</p>
+
+<section class="panel" id="login">
+<h2>Connexion administrateur</h2>
+<p class="muted">Entre ta clé secrète d'administration.</p>
+<form id="login-form">
+<input id="admin-token" type="password" placeholder="Clé secrète" required autocomplete="off">
+<button type="submit">Accéder aux commandes</button>
+</form>
+<p id="message" role="status"></p>
+</section>
+
+<section id="dashboard" hidden>
+<div class="panel">
+<h2>Commandes reçues</h2>
+<p class="muted">Les commandes les plus récentes apparaissent en premier.</p>
+<button type="button" id="refresh">Actualiser</button>
+<button type="button" id="logout" style="background:#303747">Déconnexion</button>
+<p id="count"></p>
+</div>
+
+
+<section class="panel" id="product-panel">
+  <h2>Gestion des produits</h2>
+  <p class="muted">
+    Ajoute, modifie ou désactive les composants de PC STORE.
+    Les changements sont enregistrés dans SQLite.
+  </p>
+
+  <form id="product-form" class="product-form">
+    <input id="product-id" type="hidden">
+
+    <label for="product-name">Nom du produit</label>
+    <input id="product-name" required maxlength="120" placeholder="Nom du composant">
+
+    <label for="product-category">Catégorie</label>
+    <select id="product-category" required>
+      <option>Processeur</option>
+      <option>Carte graphique</option>
+      <option>RAM</option>
+      <option>Stockage</option>
+      <option>Boîtier</option>
+      <option>Carte mère</option>
+      <option>Alimentation</option>
+      <option>Refroidissement</option>
+      <option>Ventilateur</option>
+    </select>
+
+    <label for="product-price">Prix en euros</label>
+    <input id="product-price" type="number" min="0.01" max="100000" step="0.01" required>
+
+    <label for="product-brand">Marque</label>
+    <input id="product-brand" maxlength="80" placeholder="Ex. Corsair">
+
+    <label for="product-emoji">Icône</label>
+    <input id="product-emoji" maxlength="12" value="🧩">
+
+    <label for="product-image">Chemin de la photo</label>
+    <input id="product-image" maxlength="300" placeholder="images/nom-du-fichier.jpg">
+
+    <label for="product-affiliate-url">Lien affilié Amazon France</label>
+    <input id="product-affiliate-url" type="url" maxlength="1000"
+      placeholder="https://www.amazon.fr/dp/..." autocomplete="url">
+
+    <label for="product-description">Description commerciale</label>
+    <textarea id="product-description" maxlength="1500" rows="3"></textarea>
+
+    <label for="product-performance">Caractéristiques et performances</label>
+    <textarea id="product-performance" maxlength="1500" rows="3"></textarea>
+
+    <label class="product-active-label">
+      <input id="product-active" type="checkbox" checked>
+      Produit visible dans la boutique
+    </label>
+
+    <div class="product-form-actions">
+      <button type="submit" id="product-save">Ajouter le produit</button>
+      <button type="button" id="product-reset" class="admin-secondary">Nouveau produit / Effacer</button>
+    </div>
+    <p id="product-message" class="muted" role="status"></p>
+  </form>
+
+  <h3>Catalogue actuel</h3>
+  <div id="product-list"></div>
+</section>
+
+<section class="panel" id="stock-panel">
+  <h2>Gestion des stocks</h2>
+  <p class="muted">
+    Modifie les quantités disponibles de tes 18 composants.
+  </p>
+  <div id="stock-list"></div>
+</section>
+<div id="orders"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+let adminToken = "";
+
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const ordersBox = document.getElementById("orders");
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value == null ? "" : String(value);
+  if (className) node.className = className;
+  return node;
+}
+
+function money(cents) {
+  return (cents / 100).toLocaleString("fr-FR", {
+    style:"currency", currency:"EUR"
+  });
+}
+
+
+function displayOrders(orders) {
+  ordersBox.replaceChildren();
+
+  document.getElementById("count").textContent =
+    orders.length + " commande(s) affichée(s)";
+
+  if (!orders.length) {
+    ordersBox.append(element("p", "Aucune commande enregistrée."));
+    return;
+  }
+
+  const statuses = [
+    ["PENDING_PAYMENT", "En attente de paiement"],
+    ["PROCESSING", "En préparation"],
+    ["SHIPPED", "Expédiée"],
+    ["COMPLETED", "Terminée"],
+    ["CANCELLED", "Annulée"]
+  ];
+
+  for (const order of orders) {
+    const card = element("article", null, "order");
+
+    card.append(element("h2", "Commande " + order.reference));
+    card.append(element("p", "Date : " +
+      new Date(order.created_at).toLocaleString("fr-FR")));
+    card.append(element("p", "Statut actuel : " + order.status));
+
+    card.append(element("h3", "Coordonnées du client"));
+
+    for (const [label, value] of [
+      ["Nom", order.customer_name],
+      ["E-mail", order.email],
+      ["Téléphone", order.phone],
+      ["Adresse", order.address],
+      ["Code postal", order.postal],
+      ["Ville", order.city]
+    ]) {
+      card.append(element("p", label + " : " + value));
+    }
+
+    card.append(element("h3", "Produits commandés"));
+
+    for (const item of order.items) {
+      card.append(element(
+        "div",
+        item.name + " × " + item.quantity + " — " +
+        money(item.unit_price_cents * item.quantity),
+        "order-line"
+      ));
+    }
+
+    card.append(element(
+      "p",
+      "Total : " + money(order.total_cents),
+      "total"
+    ));
+
+    const controls = element("div", null, "admin-controls");
+    const label = element("label", "Modifier le statut");
+    const select = document.createElement("select");
+
+    select.setAttribute("aria-label", "Nouveau statut de commande");
+
+    for (const [value, text] of statuses) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    }
+
+    select.value = statuses.some(x => x[0] === order.status)
+      ? order.status : "PENDING_PAYMENT";
+
+    label.append(select);
+
+    const saveButton = element("button", "Enregistrer le statut");
+    saveButton.type = "button";
+    saveButton.className = "admin-action";
+    saveButton.addEventListener("click", () =>
+      updateOrderStatus(order.id, select.value, saveButton)
+    );
+
+    controls.append(label, saveButton);
+    card.append(controls);
+
+    if (order.customer_name === "Client Test" &&
+        order.email.toLowerCase() === "test@example.com") {
+      const deleteButton = element("button", "Supprimer la commande de test");
+      deleteButton.type = "button";
+      deleteButton.className = "admin-delete";
+      deleteButton.addEventListener("click", () =>
+        deleteTestOrder(order.id, order.reference)
+      );
+      card.append(deleteButton);
+    }
+
+    ordersBox.append(card);
+  }
+}
+
+async function updateOrderStatus(id, status, button) {
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+
+  try {
+    const response = await fetch(
+      "/api/admin/orders/" + encodeURIComponent(id) + "/status",
+      {
+        method: "PATCH",
+        headers: {
+          "Authorization": "Bearer " + adminToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Erreur de modification.");
+    }
+
+    alert("Statut de la commande mis à jour.");
+    await loadOrders();
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer le statut";
+  }
+}
+
+async function deleteTestOrder(id, reference) {
+  const confirmed = confirm(
+    "Supprimer définitivement la commande de test " +
+    reference + " ? Cette action est irréversible."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(
+      "/api/admin/orders/" + encodeURIComponent(id),
+      {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + adminToken }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Suppression impossible.");
+    }
+
+    alert("Commande de test supprimée.");
+    await loadOrders();
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+
+
+
+async function loadProducts() {
+  const response = await fetch("/api/admin/products", {
+    headers: { Authorization: "Bearer " + adminToken },
+    cache: "no-store"
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Impossible de charger le catalogue.");
+  }
+
+  renderManagedProducts(data.products);
+}
+
+function renderManagedProducts(items) {
+  const box = document.getElementById("product-list");
+  box.replaceChildren();
+
+  for (const p of items) {
+    const row = element("div", null, "product-admin-row");
+    const info = element("div", null, "product-admin-title");
+
+    info.append(element("div", p.name));
+
+    info.append(element(
+      "div",
+      p.category + " • " + p.price.toFixed(2) + " € • " +
+      (p.active ? "Visible" : "Désactivé"),
+      "product-admin-meta" + (p.active ? "" : " product-admin-inactive")
+    ));
+
+    const button = element("button", "Modifier");
+    button.type = "button";
+    button.addEventListener("click", () => editManagedProduct(p));
+
+    row.append(info, button);
+    box.append(row);
+  }
+}
+
+function resetProductForm() {
+  const form = document.getElementById("product-form");
+  form.reset();
+
+  document.getElementById("product-id").value = "";
+  document.getElementById("product-emoji").value = "🧩";
+  document.getElementById("product-active").checked = true;
+  document.getElementById("product-save").textContent = "Ajouter le produit";
+  document.getElementById("product-message").textContent = "";
+}
+
+function editManagedProduct(p) {
+  document.getElementById("product-id").value = p.id;
+  document.getElementById("product-name").value = p.name;
+  document.getElementById("product-category").value = p.cat;
+  document.getElementById("product-price").value = p.price;
+  document.getElementById("product-brand").value = p.brand;
+  document.getElementById("product-emoji").value = p.emoji;
+  document.getElementById("product-image").value = p.image;
+  document.getElementById("product-affiliate-url").value = p.affiliate_url || "";
+  document.getElementById("product-description").value = p.description;
+  document.getElementById("product-performance").value = p.performance;
+  document.getElementById("product-active").checked = p.active;
+
+  document.getElementById("product-save").textContent = "Enregistrer les modifications";
+  document.getElementById("product-message").textContent =
+    "Modification du produit numéro " + p.id;
+
+  document.getElementById("product-panel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+async function saveManagedProduct(event) {
+  event.preventDefault();
+
+  const id = document.getElementById("product-id").value;
+
+  const payload = {
+    name: document.getElementById("product-name").value,
+    category: document.getElementById("product-category").value,
+    price: Number(document.getElementById("product-price").value),
+    brand: document.getElementById("product-brand").value,
+    emoji: document.getElementById("product-emoji").value,
+    image: document.getElementById("product-image").value,
+    affiliate_url: document.getElementById("product-affiliate-url").value.trim(),
+    description: document.getElementById("product-description").value,
+    performance: document.getElementById("product-performance").value,
+    active: document.getElementById("product-active").checked
+  };
+
+  const button = document.getElementById("product-save");
+  const messageBox = document.getElementById("product-message");
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+  messageBox.textContent = "";
+
+  try {
+    const response = await fetch(
+      id ? "/api/admin/products/" + encodeURIComponent(id) : "/api/admin/products",
+      {
+        method: id ? "PATCH" : "POST",
+        headers: {
+          Authorization: "Bearer " + adminToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Enregistrement impossible.");
+    }
+
+    messageBox.textContent = id
+      ? "Produit modifié avec succès."
+      : "Nouveau produit ajouté. Son stock est initialisé à zéro.";
+
+    resetProductForm();
+    await loadProducts();
+    await loadStock();
+
+    alert("Catalogue mis à jour !");
+
+  } catch (error) {
+    messageBox.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = document.getElementById("product-id").value
+      ? "Enregistrer les modifications"
+      : "Ajouter le produit";
+  }
+}
+
+document.getElementById("product-form").addEventListener(
+  "submit", saveManagedProduct
+);
+
+document.getElementById("product-reset").addEventListener(
+  "click", resetProductForm
+);
+
+async function loadStock() {
+  const box = document.getElementById("stock-list");
+  box.replaceChildren(element("p", "Chargement des stocks..."));
+
+  const response = await fetch("/api/admin/stock", {
+    headers: {Authorization: "Bearer " + adminToken},
+    cache: "no-store"
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Erreur de chargement des stocks.");
+  }
+
+  box.replaceChildren();
+
+  for (const item of data.stock) {
+    const row = element("div", null, "stock-row");
+    const info = element("div", null, "stock-name");
+
+    info.append(element("div", item.name));
+
+    const state = item.quantity === 0
+      ? "RUPTURE DE STOCK"
+      : item.quantity <= 3 ? "STOCK FAIBLE" : "EN STOCK";
+
+    const stateClass = item.quantity === 0
+      ? "stock-state empty"
+      : item.quantity <= 3 ? "stock-state low" : "stock-state";
+
+    info.append(element("div", state, stateClass));
+
+    const edit = element("div", null, "stock-edit");
+    const input = document.createElement("input");
+
+    input.type = "number";
+    input.min = "0";
+    input.max = "10000";
+    input.step = "1";
+    input.value = item.quantity;
+    input.setAttribute("aria-label", "Stock de " + item.name);
+
+    const button = element("button", "Enregistrer");
+    button.type = "button";
+    button.addEventListener("click", () =>
+      saveStock(item.id, input, button)
+    );
+
+    edit.append(input, button);
+    row.append(info, edit);
+    box.append(row);
+  }
+}
+
+async function saveStock(id, input, button) {
+  if (input.value.trim() === "") {
+    alert("Entre une quantité.");
+    return;
+  }
+
+  const quantity = Number(input.value);
+
+  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 10000) {
+    alert("Entre un nombre entier entre 0 et 10000.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
+
+  try {
+    const response = await fetch("/api/admin/stock/" + id, {
+      method: "PATCH",
+      headers: {
+        Authorization: "Bearer " + adminToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({quantity})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Modification impossible.");
+    }
+
+    await loadStock();
+
+  } catch(error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enregistrer";
+  }
+}
+
+async function loadOrders() {
+  message.textContent = "Chargement...";
+  try {
+    const response = await fetch("/api/admin/orders", {
+      headers:{Authorization:"Bearer " + adminToken},
+      cache:"no-store"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error("Clé incorrecte. Reconnecte-toi.");
+      }
+      throw new Error(data.error || "Erreur de chargement.");
+    }
+
+    displayOrders(data.orders);
+    await loadProducts();
+    await loadStock();
+    message.textContent = "";
+    login.hidden = true;
+    dashboard.hidden = false;
+
+  } catch(error) {
+    message.textContent = error.message;
+  }
+}
+
+document.getElementById("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  adminToken = document.getElementById("admin-token").value.trim();
+  await loadOrders();
+});
+
+document.getElementById("refresh").addEventListener("click",loadOrders);
+
+document.getElementById("logout").addEventListener("click",() => {
+  adminToken = "";
+  document.getElementById("admin-token").value = "";
+  dashboard.hidden = true;
+  login.hidden = false;
+  ordersBox.replaceChildren();
+  message.textContent = "Déconnecté.";
+});
+</script>
+</body>
+</html>

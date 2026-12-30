@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PC STORE - Gaming Hardware</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  background:#0b0d12;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header {
+  position:sticky;
+  top:0;
+  z-index:1000;
+  background:rgba(20,23,32,.96);
+  backdrop-filter:blur(14px);
+  padding:16px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+  border-bottom:1px solid #292d38;
+}
+.logo {
+  font-size:27px;
+  font-weight:800;
+  color:white;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.logo span { color:#ff3434; }
+.main-nav {
+  display:flex;
+  align-items:center;
+  gap:26px;
+}
+.main-nav a {
+  color:#d5d8e0;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:bold;
+  transition:color .2s;
+}
+.main-nav a:hover { color:#ff3434; }
+.cart {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:white;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:bold;
+  background:#202633;
+  border:1px solid #3a4354;
+  border-radius:999px;
+  padding:10px 15px;
+  white-space:nowrap;
+}
+.cart b {
+  background:#ff3434;
+  color:white;
+  min-width:22px;
+  height:22px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  font-size:12px;
+}
+@media(max-width:760px) {
+  header {
+    padding:14px 5%;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .logo { font-size:23px; }
+  .main-nav {
+    order:3;
+    flex-basis:100%;
+    justify-content:center;
+    gap:20px;
+    padding-top:10px;
+    border-top:1px solid #303747;
+  }
+  .main-nav a { font-size:13px; }
+  .cart { font-size:13px; padding:8px 11px; }
+}
+@media(max-width:360px) {
+  .main-nav { gap:10px; }
+  .main-nav a { font-size:12px; }
+}
+.hero {
+  padding:0;
+  background:#0b0d12;
+}
+.hero a {
+  display:block;
+  line-height:0;
+}
+.hero img {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.hero h1 { font-size:46px; margin-bottom:15px; }
+.hero h1 span { color:#ff3434; }
+.hero p { color:#aaa; margin-bottom:25px; }
+.hero button {
+  background:#ff3434;
+  color:white;
+  padding:14px 28px;
+  border:0;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.container { padding:40px 7%; }
+h2 { margin-bottom:25px; }
+.filters {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:16px;
+  margin-bottom:30px;
+}
+.filters button {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  min-height:155px;
+  background:#171b25;
+  color:white;
+  border:1px solid #303747;
+  padding:12px;
+  border-radius:14px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.filters button:hover {
+  border-color:#ff3434;
+  transform:translateY(-5px);
+  box-shadow:0 8px 25px rgba(255,52,52,.25);
+}
+.filters button img {
+  width:100%;
+  max-width:120px;
+  height:95px;
+  object-fit:contain;
+  background:#0b0d12;
+  border-radius:9px;
+  padding:5px;
+}
+.filters button span {
+  font-size:16px;
+}
+.filters button.active {
+  background:#2a151b;
+  border-color:#ff3434;
+  box-shadow:0 0 0 1px #ff3434;
+}
+input {
+  background:#171b25;
+  color:white;
+  border:1px solid #343a48;
+  border-radius:6px;
+  padding:13px;
+  width:100%;
+  margin-bottom:25px;
+}
+.products {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:20px;
+}
+.card {
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  background:linear-gradient(180deg,#1a202d,#121620);
+  border:1px solid #303747;
+  border-radius:16px;
+  padding:18px;
+  overflow:hidden;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.card:hover {
+  border-color:#ff3434;
+  transform:translateY(-6px);
+  box-shadow:0 12px 30px rgba(255,52,52,.18);
+}
+.picture {
+  background:#222938;
+  height:190px;
+  border-radius:12px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  margin-bottom:15px;
+}
+.picture img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transition:transform .35s ease;
+}
+.card:hover .picture img {
+  transform:scale(1.06);
+}
+.category {
+  color:#ff5555;
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.card h3 {
+  color:#f5f6fa;
+  font-size:17px;
+  line-height:1.35;
+  margin:12px 0;
+  min-height:46px;
+}
+.price {
+  color:#ff5555;
+  font-size:25px;
+  font-weight:800;
+  margin:16px 0;
+}
+.card button {
+  width:100%;
+  margin-top:auto;
+  background:linear-gradient(135deg,#ff4545,#c91527);
+  color:white;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.card button:hover {
+  transform:scale(1.03);
+  box-shadow:0 5px 18px rgba(255,52,52,.3);
+}
+.card button:active {
+  transform:scale(.97);
+}
+.cart-box {
+  background:#171b25;
+  border-radius:10px;
+  padding:22px;
+  margin-top:35px;
+}
+.cart-line {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid #303747;
+}
+.remove {
+  background:none;
+  color:#ff5555;
+  border:0;
+  cursor:pointer;
+}
+.checkout {
+  background:#ff3434;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:6px;
+  margin-top:18px;
+  cursor:pointer;
+}
+footer {
+  text-align:center;
+  padding:30px;
+  color:#777;
+  border-top:1px solid #292d38;
+  margin-top:40px;
+}
+
+/* PC STORE RESPONSIVE */
+
+html {
+  scroll-behavior: smooth;
+}
+
+img {
+  max-width: 100%;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 900px) {
+  header {
+    padding:18px 5%;
+  }
+
+  .container {
+    padding:32px 5%;
+  }
+
+  .products {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+  }
+
+  .filters {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  header {
+    padding:15px 5%;
+    gap:12px;
+  }
+
+  .logo {
+    font-size:23px;
+  }
+
+  .cart {
+    font-size:14px;
+  }
+
+  .container {
+    padding:25px 5%;
+  }
+
+  .container h2 {
+    font-size:21px;
+  }
+
+  .filters {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .filters button {
+    min-height:130px;
+    padding:9px;
+  }
+
+  .filters button img {
+    height:75px;
+  }
+
+  .products {
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+
+  .card {
+    padding:15px;
+  }
+
+  .picture {
+    height:210px;
+  }
+
+  .cart-box {
+    padding:16px;
+  }
+
+  .cart-line {
+    flex-wrap:wrap;
+  }
+
+  .card button,
+  .checkout {
+    min-height:46px;
+  }
+}
+
+@media (max-width: 360px) {
+  header {
+    flex-wrap:wrap;
+  }
+
+  .logo {
+    font-size:21px;
+  }
+
+  .filters button img {
+    height:65px;
+  }
+}
+
+
+/* INFORMATIONS PC STORE */
+.trust-section {
+  padding:40px 7%;
+  background:#10141d;
+  border-top:1px solid #292f3c;
+  border-bottom:1px solid #292f3c;
+}
+.trust-inner {
+  max-width:1200px;
+  margin:auto;
+}
+.trust-title {
+  text-align:center;
+  font-size:26px;
+  margin-bottom:12px;
+}
+.trust-intro {
+  color:#aeb5c3;
+  text-align:center;
+  margin-bottom:28px;
+}
+.trust-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:16px;
+}
+.trust-card {
+  background:#171b25;
+  border:1px solid #303747;
+  border-radius:14px;
+  padding:24px 18px;
+  text-align:center;
+  transition:.25s;
+}
+.trust-card:hover {
+  border-color:#ff3434;
+  transform:translateY(-5px);
+  box-shadow:0 8px 22px rgba(255,52,52,.15);
+}
+.trust-icon {
+  font-size:34px;
+  margin-bottom:14px;
+}
+.trust-card h3 {
+  color:#ff5555;
+  margin-bottom:10px;
+}
+.trust-card p {
+  color:#aeb5c3;
+  font-size:14px;
+  line-height:1.6;
+}
+
+
+/* PANIER DEROULANT PC STORE */
+.cart-wrap {
+  position:relative;
+  margin-left:auto;
+}
+.cart-dropdown {
+  position:absolute;
+  top:calc(100% + 14px);
+  right:0;
+  width:min(370px, calc(100vw - 24px));
+  max-height:70vh;
+  overflow-y:auto;
+  padding:20px;
+  background:#171b25;
+  border:1px solid #ff3434;
+  border-radius:14px;
+  box-shadow:0 12px 35px rgba(0,0,0,.55);
+  z-index:1100;
+}
+.cart-dropdown[hidden] {
+  display:none !important;
+}
+.cart-dropdown-head {
+  color:white;
+  margin-bottom:15px;
+}
+.cart-dropdown #cart {
+  max-height:300px;
+  overflow-y:auto;
+}
+.cart-dropdown #total {
+  margin-top:18px;
+  color:#ff5555;
+  font-size:21px;
+}
+.cart-dropdown .checkout {
+  width:100%;
+  margin-top:15px;
+}
+.cart-toggle:hover {
+  border-color:#ff3434;
+}
+
+
+.catalog-note {
+  color:#929aaa;
+  font-size:13px;
+  margin:-12px 0 22px;
+}
+\n
+/* FICHES DETAILLEES PRODUITS */
+.card .details-button {
+  margin-top:auto;
+  margin-bottom:8px;
+  background:#252d3b;
+  border:1px solid #465064;
+}
+.card .details-button:hover {
+  background:#343e50;
+  border-color:#ff3434;
+}
+.product-modal {
+  position:fixed;
+  inset:0;
+  z-index:3000;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(0,0,0,.82);
+  overflow-y:auto;
+}
+.product-modal[hidden] {
+  display:none !important;
+}
+.product-modal-panel {
+  position:relative;
+  width:100%;
+  max-width:850px;
+  background:#171b25;
+  border:1px solid #ff3434;
+  border-radius:18px;
+  padding:28px;
+  box-shadow:0 20px 70px rgba(0,0,0,.6);
+}
+.product-modal-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:28px;
+  align-items:center;
+}
+.product-modal-image-wrap {
+  background:#222938;
+  border-radius:14px;
+  min-height:280px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.product-modal-image-wrap img {
+  width:100%;
+  height:280px;
+  object-fit:contain;
+}
+.product-modal-category {
+  color:#ff5555;
+  font-size:13px;
+  font-weight:bold;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.product-modal-panel h2 {
+  font-size:25px;
+  margin:12px 0;
+}
+.product-modal-description {
+  color:#b5bdcb;
+  line-height:1.7;
+  margin:15px 0;
+}
+.product-modal-price {
+  color:#ff5555;
+  font-weight:800;
+  font-size:30px;
+  margin:20px 0;
+}
+.product-modal-note {
+  color:#929aaa;
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:18px;
+}
+.product-modal-add {
+  width:100%;
+  padding:14px;
+  background:#ff3434;
+  color:white;
+  border:0;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.product-modal-close {
+  position:absolute;
+  top:12px;
+  right:14px;
+  background:#292f3c;
+  color:white;
+  border:0;
+  border-radius:50%;
+  width:36px;
+  height:36px;
+  font-size:22px;
+  cursor:pointer;
+}
+body.modal-open {
+  overflow:hidden;
+}
+@media(max-width:650px) {
+  .product-modal-panel {
+    padding:48px 18px 20px;
+  }
+  .product-modal-grid {
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+  .product-modal-image-wrap {
+    min-height:210px;
+  }
+  .product-modal-image-wrap img {
+    height:210px;
+  }
+  .product-modal-panel h2 {
+    font-size:21px;
+  }
+}
+
+
+/* INFORMATIONS TECHNIQUES DES FICHES */
+.product-modal-brand {
+  color:#e4e8f0;
+  font-size:14px;
+  margin:12px 0;
+}
+.product-modal-brand strong,
+.product-modal-performance strong {
+  color:#ff5555;
+}
+.product-modal-performance {
+  background:#10141d;
+  border:1px solid #303747;
+  border-radius:10px;
+  padding:15px;
+  margin:16px 0;
+}
+.product-modal-performance p {
+  color:#c1c8d4;
+  font-size:14px;
+  line-height:1.7;
+  margin-top:8px;
+}
+
+
+/* COMMANDE PC STORE */
+.checkout-modal {
+  position:fixed;
+  inset:0;
+  z-index:4000;
+  display:grid;
+  place-items:center;
+  padding:15px;
+  background:rgba(0,0,0,.85);
+  overflow-y:auto;
+}
+.checkout-modal[hidden] {
+  display:none !important;
+}
+.checkout-panel {
+  position:relative;
+  width:100%;
+  max-width:650px;
+  max-height:92vh;
+  overflow-y:auto;
+  padding:30px;
+  background:#171b25;
+  border:1px solid #ff3434;
+  border-radius:17px;
+  box-shadow:0 20px 70px rgba(0,0,0,.6);
+}
+.checkout-panel h2 {
+  font-size:25px;
+  margin-bottom:10px;
+}
+.checkout-subtitle {
+  color:#aeb5c3;
+  font-size:14px;
+  margin-bottom:22px;
+}
+.checkout-summary {
+  background:#10141d;
+  border:1px solid #303747;
+  border-radius:12px;
+  padding:17px;
+  margin-bottom:24px;
+}
+.checkout-summary h3 {
+  color:#ff5555;
+  margin-bottom:12px;
+}
+.checkout-line {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid #303747;
+  color:#dce1ea;
+  font-size:14px;
+}
+.checkout-line strong {
+  white-space:nowrap;
+}
+.checkout-summary-total {
+  color:#ff5555;
+  font-size:22px;
+  margin-top:17px;
+}
+.checkout-form {
+  display:grid;
+  gap:13px;
+}
+.checkout-form label {
+  display:block;
+  color:#e4e8f0;
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+.checkout-form input {
+  width:100%;
+  margin:0;
+  background:#0b0d12;
+  border:1px solid #3a4354;
+  color:white;
+  padding:13px;
+  border-radius:8px;
+}
+.checkout-form input:focus {
+  outline:2px solid #ff3434;
+  outline-offset:1px;
+}
+.checkout-submit {
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:9px;
+  background:linear-gradient(135deg,#ff4545,#c91527);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:8px;
+}
+.checkout-notice {
+  color:#9da6b6;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:14px;
+}
+.checkout-success {
+  padding:20px;
+  background:#101d19;
+  border:1px solid #38795b;
+  border-radius:12px;
+  line-height:1.7;
+  color:#d9f5e5;
+}
+.checkout-close {
+  position:absolute;
+  right:15px;
+  top:12px;
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:50%;
+  color:white;
+  background:#303747;
+  font-size:23px;
+  cursor:pointer;
+}
+.checkout-success[hidden],
+.checkout-form[hidden] {
+  display:none !important;
+}
+@media(max-width:500px) {
+  .checkout-panel {
+    padding:48px 17px 20px;
+  }
+}
+
+
+.checkout-error {
+  background:#2a151b;
+  border-color:#ff3434;
+  color:#ffdede;
+}
+\n
+/* ETAT DU STOCK */
+.stock-badge {
+  display:inline-block;
+  align-self:flex-start;
+  font-size:12px;
+  font-weight:bold;
+  padding:6px 10px;
+  margin-top:8px;
+  border-radius:20px;
+}
+.stock-badge.available {
+  color:#9ce7b6;
+  background:#143323;
+  border:1px solid #286c45;
+}
+.stock-badge.unavailable {
+  color:#ffaaaa;
+  background:#35191e;
+  border:1px solid #87313e;
+}
+.stock-badge.loading {
+  color:#c6cbd5;
+  background:#252d3b;
+}
+.card button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+</style>
+</head>
+<body>
+
+<header id="top">
+  <a class="logo" href="#top">PC <span>STORE</span></a>
+  <nav class="main-nav" aria-label="Navigation principale">
+    <a href="#top">Accueil</a>
+    <a href="#shop">Boutique</a>
+    <a href="#categories">Catégories</a>
+  </nav>
+  <div class="cart-wrap">
+    <button class="cart" id="cart-toggle" type="button"
+      aria-expanded="false" aria-controls="cart-dropdown"
+      onclick="toggleCart()">
+      🛒 Panier <b id="count">0</b>
+    </button>
+    <div class="cart-dropdown" id="cart-dropdown" hidden>
+      <h3 class="cart-dropdown-head">🛒 Mon panier</h3>
+      <div id="cart"></div>
+      <h3 id="total">Total : 0 €</h3>
+      <button class="checkout" onclick="checkout()">Passer commande</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <a href="#shop" aria-label="Découvrir les composants">
+    <img src="images/banniere-pc-store.png" alt="PC STORE - L'univers du PC et ses composants gaming">
+  </a>
+</section>
+
+<main class="container" id="shop">
+  <h2>🔥 Nos composants</h2>
+  <p class="catalog-note">Prix de démonstration, à vérifier avant toute vente.</p>
+
+  <input id="search" placeholder="🔎 Rechercher un composant..."
+  oninput="render()">
+
+  <div class="filters" id="categories">
+    <button class="active" onclick="filter('Tous',this)">Tous</button>
+    <button onclick="filter('Processeur',this)">
+      <img src="images/ryzen7800x3d.jpg" alt=""><span>CPU</span>
+    </button>
+    <button onclick="filter('Carte graphique',this)">
+      <img src="images/rx9070xt.jpg" alt=""><span>GPU</span>
+    </button>
+    <button onclick="filter('RAM',this)">
+      <img src="images/corsair-ram.jpg" alt=""><span>RAM</span>
+    </button>
+    <button onclick="filter('Stockage',this)">
+      <img src="images/samsung-990pro.jpg" alt=""><span>SSD</span>
+    </button>
+    <button onclick="filter('Boîtier',this)">
+      <img src="images/nzxt-h5-flow.jpg" alt=""><span>Boîtiers</span>
+    </button>
+    <button onclick="filter('Carte mère',this)"><span>🧩 Cartes mères</span></button>
+    <button onclick="filter('Alimentation',this)"><span>⚡ Alimentations</span></button>
+    <button onclick="filter('Refroidissement',this)"><span>❄️ Refroidissement</span></button>
+    <button onclick="filter('Ventilateur',this)"><span>🌀 Ventilateurs</span></button>
+  </div>
+
+  <div class="products" id="products"></div>
+
+
+</main>
+
+
+<section class="trust-section" aria-label="Informations pratiques">
+  <div class="trust-inner">
+    <h2 class="trust-title">Les engagements PC STORE</h2>
+    <p class="trust-intro">Toutes les informations utiles avant tes achats.</p>
+
+    <div class="trust-grid">
+      <article class="trust-card">
+        <div class="trust-icon">🚚</div>
+        <h3>Livraison</h3>
+        <p>Les modalités de livraison seront précisées avant l'ouverture des commandes.</p>
+      </article>
+
+      <article class="trust-card">
+        <div class="trust-icon">🛡️</div>
+        <h3>Garantie</h3>
+        <p>Les conditions de garantie et de retour seront précisées pour chaque produit.</p>
+      </article>
+
+      <article class="trust-card">
+        <div class="trust-icon">💳</div>
+        <h3>Paiement</h3>
+        <p>Le paiement en ligne est en préparation et n'est pas encore activé.</p>
+      </article>
+
+      <article class="trust-card">
+        <div class="trust-icon">🎧</div>
+        <h3>Assistance</h3>
+        <p>Les coordonnées du service client seront ajoutées prochainement.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer>
+  PC STORE © 2026 - Gaming Hardware
+  <p>La puissance entre tes mains.</p>
+</footer>
+
+<script>
+let products = [];
+
+let publicStock = {};
+let publicStockReady = false;
+let selected = "Tous";
+let cart = JSON.parse(localStorage.getItem("pc-cart") || "[]");
+
+
+
+async function loadPublicStock() {
+  try {
+    const response = await fetch("/api/products", {
+      cache: "no-store"
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Catalogue indisponible.");
+    }
+
+    products = data.products || [];
+    render();
+
+  } catch (error) {
+    console.error("Chargement du catalogue :", error);
+    products = [];
+    render();
+  }
+}
+
+function escapeHtml(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+ })[char]);
+}
+
+function escapeHtml(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+ })[char]);
+}
+
+function render() {
+ const search = document.getElementById("search").value.toLowerCase();
+ const filtered = products.filter(p =>
+   (selected === "Tous" || p.cat === selected) &&
+   p.name.toLowerCase().includes(search)
+ );
+
+ document.getElementById("products").innerHTML =
+ filtered.map(p => {
+  const amazonButton = p.affiliate_url
+   ? `<a class="details-button" href="${escapeHtml(p.affiliate_url)}"
+        target="_blank" rel="sponsored nofollow noopener">Voir sur Amazon</a>`
+   : `<button class="details-button" type="button" disabled>
+        Lien Amazon à venir
+      </button>`;
+
+  return `
+  <div class="card">
+   <div class="picture">${p.image ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">` : escapeHtml(p.emoji)}</div>
+   <div class="category">${escapeHtml(p.cat)}</div>
+   <h3>${escapeHtml(p.name)}</h3>
+   <div class="price">Prix indicatif : ${Number(p.price).toFixed(2)} €</div>
+   <button class="details-button" type="button"
+     onclick="openProduct(${Number(p.id)})">Voir la fiche</button>
+   ${amazonButton}
+  </div>
+ `;
+ }).join("");
+}
+
+let activeProductId = null;
+
+function openProduct(id) {
+  const p = products.find(item => item.id === id);
+  if (!p) return;
+
+  activeProductId = id;
+
+
+  const info = {
+    brand: p.brand || "Marque à confirmer",
+    description: p.description || "Découvrez ce composant.",
+    performance: p.performance || "Caractéristiques à compléter."
+  };
+
+  const img = document.getElementById("product-modal-image");
+  img.src = p.image || "";
+  img.alt = p.name;
+
+  document.getElementById("product-modal-category").textContent = p.cat;
+  document.getElementById("product-modal-name").textContent = p.name;
+  document.getElementById("product-modal-brand").textContent = info.brand;
+  document.getElementById("product-modal-description").textContent = info.description;
+  document.getElementById("product-modal-performance").textContent = info.performance;
+
+  document.getElementById("product-modal-price").textContent = p.price + " €";
+
+  document.getElementById("product-modal").hidden = false;
+  document.body.classList.add("modal-open");
+  document.getElementById("product-modal-close").focus();
+}
+
+function closeProduct() {
+  document.getElementById("product-modal").hidden = true;
+  document.body.classList.remove("modal-open");
+  activeProductId = null;
+}
+
+function addFromProduct() {
+  if (activeProductId === null) return;
+  add(activeProductId);
+  closeProduct();
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") closeProduct();
+});
+
+function filter(category,button) {
+ selected = category;
+ document.querySelectorAll(".filters button").forEach(b =>
+   b.classList.remove("active")
+ );
+ button.classList.add("active");
+ render();
+}
+
+function add(id) {
+ const available = Number(publicStock[id] || 0);
+ const item = cart.find(p => p.id === id);
+
+ if (!publicStockReady || available < 1) {
+   alert("Ce produit est indisponible.");
+   return;
+ }
+
+ if ((item ? item.qty : 0) >= available) {
+   alert("La quantité disponible en stock est atteinte.");
+   return;
+ }
+
+ if(item) item.qty++;
+ else cart.push({id:id,qty:1});
+
+ save();
+}
+
+function remove(id) {
+ cart = cart.filter(p => p.id !== id);
+ save();
+}
+
+function save() {
+ localStorage.setItem("pc-cart",JSON.stringify(cart));
+ showCart();
+}
+
+function showCart() {
+ let total = 0;
+ let count = 0;
+
+ document.getElementById("cart").innerHTML =
+ cart.map(item => {
+  const p = products.find(x => x.id === item.id);
+  if(!p) return "";
+  total += p.price * item.qty;
+  count += item.qty;
+  return `
+   <div class="cart-line">
+    <span>${p.name} × ${item.qty}</span>
+    <span>${p.price * item.qty} €</span>
+    <button class="remove" onclick="remove(${p.id})">Supprimer</button>
+   </div>
+  `;
+ }).join("") || "<p>Ton panier est vide.</p>";
+
+ document.getElementById("count").textContent = count;
+ document.getElementById("total").textContent = "Total : " + total + " €";
+}
+
+
+function toggleCart(force) {
+  const dropdown = document.getElementById("cart-dropdown");
+  const button = document.getElementById("cart-toggle");
+  const open = typeof force === "boolean" ? force : dropdown.hidden;
+
+  dropdown.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+}
+
+document.addEventListener("click", function(event) {
+  if (!event.target.closest(".cart-wrap")) {
+    toggleCart(false);
+  }
+});
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") toggleCart(false);
+});
+
+
+function checkout() {
+  if (cart.length === 0) {
+    alert("Ton panier est vide !");
+    return;
+  }
+
+  const items = document.getElementById("checkout-items");
+  let total = 0;
+
+  items.innerHTML = cart.map(item => {
+    const p = products.find(x => x.id === item.id);
+    if (!p) return "";
+
+    const subtotal = p.price * item.qty;
+    total += subtotal;
+
+    return `<div class="checkout-line">
+      <span>${p.name} × ${item.qty}</span>
+      <strong>${subtotal} €</strong>
+    </div>`;
+  }).join("");
+
+  document.getElementById("checkout-total").textContent =
+    "Total : " + total + " €";
+
+  document.getElementById("checkout-message").textContent = "";
+  document.getElementById("checkout-result").hidden = true;
+  document.getElementById("checkout-result").classList.remove("checkout-error");
+  document.getElementById("checkout-form").hidden = false;
+
+  toggleCart(false);
+  document.getElementById("checkout-modal").hidden = false;
+  document.body.classList.add("modal-open");
+}
+
+function closeCheckout() {
+  document.getElementById("checkout-modal").hidden = true;
+  document.body.classList.remove("modal-open");
+}
+
+
+async function submitCheckout(event) {
+  event.preventDefault();
+
+  if (cart.length === 0) {
+    alert("Ton panier est vide !");
+    return;
+  }
+
+  const form = document.getElementById("checkout-form");
+  if (!form.reportValidity()) return;
+
+  const button = form.querySelector('button[type="submit"]');
+  const result = document.getElementById("checkout-result");
+  const message = document.getElementById("checkout-message");
+
+  button.disabled = true;
+  button.textContent = "Enregistrement en cours...";
+  result.hidden = true;
+  result.classList.remove("checkout-error");
+
+  try {
+    const customer = Object.fromEntries(
+      new FormData(form).entries()
+    );
+
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer,
+        items: cart.map(item => ({
+          id: Number(item.id),
+          qty: Number(item.qty)
+        }))
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || "Impossible d'enregistrer la commande.");
+    }
+
+    form.hidden = true;
+    result.hidden = false;
+
+    message.textContent =
+      "Demande enregistrée ! Référence : " + data.reference +
+      ". Total : " + data.total.toFixed(2) +
+      " €. Statut : en attente de paiement. Aucun paiement n'a été effectué.";
+
+  } catch (error) {
+    result.hidden = false;
+    result.classList.add("checkout-error");
+    message.textContent = error.message || "Erreur de connexion au serveur.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Préparer ma commande";
+  }
+}
+
+
+render();
+loadPublicStock();
+</script>
+
+<div class="product-modal" id="product-modal" hidden
+     onclick="if(event.target === this) closeProduct()">
+  <section class="product-modal-panel" role="dialog"
+           aria-modal="true" aria-labelledby="product-modal-name">
+
+    <button class="product-modal-close" id="product-modal-close"
+            type="button" aria-label="Fermer" onclick="closeProduct()">×</button>
+
+    <div class="product-modal-grid">
+      <div class="product-modal-image-wrap">
+        <img id="product-modal-image" src="" alt="">
+      </div>
+
+      <div>
+        <div class="product-modal-category" id="product-modal-category"></div>
+        <h2 id="product-modal-name"></h2>
+        <p class="product-modal-brand"><strong>Marque :</strong> <span id="product-modal-brand"></span></p>
+        <p class="product-modal-description" id="product-modal-description"></p>
+        <div class="product-modal-performance">
+          <strong>Performances & points forts</strong>
+          <p id="product-modal-performance"></p>
+        </div>
+        <div class="product-modal-price" id="product-modal-price"></div>
+        <p class="product-modal-note">
+          Prix de démonstration. Caractéristiques exactes et disponibilité
+          à confirmer avant toute vente.
+        </p>
+        <button class="product-modal-add" type="button"
+                onclick="addFromProduct()">Ajouter au panier +</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<div class="checkout-modal" id="checkout-modal" hidden
+     onclick="if(event.target === this) closeCheckout()">
+  <section class="checkout-panel" role="dialog"
+           aria-modal="true" aria-labelledby="checkout-title">
+
+    <button class="checkout-close" type="button"
+            aria-label="Fermer" onclick="closeCheckout()">×</button>
+
+    <h2 id="checkout-title">Finaliser ma commande</h2>
+    <p class="checkout-subtitle">
+      Vérifie ton panier et renseigne tes coordonnées.
+    </p>
+
+    <div class="checkout-summary">
+      <h3>🛒 Récapitulatif</h3>
+      <div id="checkout-items"></div>
+      <h3 class="checkout-summary-total" id="checkout-total"></h3>
+    </div>
+
+    <form class="checkout-form" id="checkout-form"
+          onsubmit="submitCheckout(event)">
+
+      <div>
+        <label for="customer-name">Nom et prénom</label>
+        <input id="customer-name" name="name"
+               autocomplete="name" required maxlength="100">
+      </div>
+
+      <div>
+        <label for="customer-email">Adresse e-mail</label>
+        <input id="customer-email" name="email"
+               type="email" autocomplete="email" required maxlength="150">
+      </div>
+
+      <div>
+        <label for="customer-phone">Téléphone</label>
+        <input id="customer-phone" name="phone"
+               type="tel" autocomplete="tel" required maxlength="25">
+      </div>
+
+      <div>
+        <label for="customer-address">Adresse de livraison</label>
+        <input id="customer-address" name="address"
+               autocomplete="street-address" required maxlength="200">
+      </div>
+
+      <div>
+        <label for="customer-postal">Code postal</label>
+        <input id="customer-postal" name="postal"
+               autocomplete="postal-code" required maxlength="12">
+      </div>
+
+      <div>
+        <label for="customer-city">Ville</label>
+        <input id="customer-city" name="city"
+               autocomplete="address-level2" required maxlength="100">
+      </div>
+
+      <button class="checkout-submit" type="submit">
+        Préparer ma commande
+      </button>
+    </form>
+
+    <div class="checkout-success" id="checkout-result" hidden>
+      <h3>✓ Récapitulatif préparé</h3>
+      <p id="checkout-message"></p>
+    </div>
+
+    <p class="checkout-notice">
+      Démonstration : aucun paiement n'est activé et aucune commande
+      n'est transmise à PC STORE pour le moment.
+    </p>
+  </section>
+</div>
+
+</body>
+</html>
+
